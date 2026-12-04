@@ -2,6 +2,7 @@ import "server-only";
 import { format } from "date-fns";
 import { listFolders, searchEmails, getEmail, setSeenFlag } from "@/lib/mail/imap";
 import { sendEmail } from "@/lib/mail/smtp";
+import { decodeAttachments, type AttachmentInput } from "@/lib/mail/attachments";
 import { describeMailError } from "@/lib/mail/errors";
 import { fr } from "@/lib/i18n/dictionaries/fr";
 import type { MailboxConfig } from "@/lib/mail/mailbox";
@@ -101,11 +102,14 @@ export async function sendEmailTool(
     text: string;
     cc?: string;
     bcc?: string;
+    attachments?: AttachmentInput[];
   }
 ): Promise<ToolResult> {
   try {
-    const messageId = await sendEmail(account, args);
-    return ok(`Email envoyé à ${args.to} : "${args.subject}" [id: ${messageId}]`);
+    const attachments = decodeAttachments(args.attachments);
+    const messageId = await sendEmail(account, { ...args, attachments });
+    const files = attachments.length ? ` (${attachments.length} pièce(s) jointe(s))` : "";
+    return ok(`Email envoyé à ${args.to}${files} : "${args.subject}" [id: ${messageId}]`);
   } catch (error) {
     return err(describeMailError(error, fr));
   }
