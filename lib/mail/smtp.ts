@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import nodemailer from "nodemailer";
 import type { MailboxConfig } from "@/lib/mail/mailbox";
 import { appendToSent } from "@/lib/mail/imap";
+import type { MailAttachment } from "@/lib/mail/attachments";
 
 export async function sendEmail(
   account: MailboxConfig,
@@ -12,6 +13,7 @@ export async function sendEmail(
     text: string;
     cc?: string;
     bcc?: string;
+    attachments?: MailAttachment[];
   }
 ): Promise<string> {
   const transporter = nodemailer.createTransport({
@@ -31,6 +33,7 @@ export async function sendEmail(
     bcc: args.bcc,
     subject: args.subject,
     text: args.text,
+    attachments: args.attachments,
     date,
     messageId,
   };

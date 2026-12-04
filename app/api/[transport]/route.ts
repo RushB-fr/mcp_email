@@ -149,6 +149,17 @@ const handler = createMcpHandler(
           text: z.string().min(1),
           cc: z.string().optional(),
           bcc: z.string().optional(),
+          attachments: z
+            .array(
+              z.object({
+                filename: z.string().min(1).describe("Nom du fichier, ex. bon-de-commande.pdf"),
+                contentBase64: z.string().min(1).describe("Contenu du fichier encodé en base64"),
+                contentType: z.string().optional().describe("Type MIME, ex. application/pdf"),
+              })
+            )
+            .max(5)
+            .optional()
+            .describe("Pièces jointes (5 fichiers et 10 Mo au total au maximum)"),
         },
       },
       async (args, extra) => withAccount(extra, args.mailbox, (mailbox) => tools.sendEmailTool(mailbox, args))
